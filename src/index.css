@@ -1,0 +1,202 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-clean: "Montserrat", sans-serif;
+  --font-display: "Playfair Display", serif;
+  --font-classic: "Playfair Display", serif;
+  --font-serif: "Playfair Display", serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+.font-classic {
+  font-family: 'Playfair Display', serif !important;
+}
+
+.font-clean {
+  font-family: 'Montserrat', sans-serif !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #111;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333;
+}
+
+/* Base custom styles to eliminate default focus ring outlines and replace with elegant ones */
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #FF2800;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #111111 0%, #FF2800 30%, #111111 60%, #FF2800 85%, #111111 100%);
+  background-size: 200% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 6s linear infinite;
+}
+
+.animate-shimmer-light {
+  background: linear-gradient(90deg, #ffffff 0%, #FF2800 30%, #ffffff 60%, #FF2800 85%, #ffffff 100%);
+  background-size: 200% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 6s linear infinite;
+}
+
+/* Luxury Card Glass & Shadow Effects */
+.luxury-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.luxury-card:hover {
+  border-color: rgba(255, 40, 0, 0.4);
+  box-shadow: 0 20px 40px -15px rgba(255, 40, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Hide arrow for details tags on Safari */
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* --- 3D CAROUSEL CORE (PROFESSIONAL, OPTIMIZED & COMPACT) --- */
+.slider-3d-wrapper {
+    position: relative;
+    width: 250px;      /* Desktop size */
+    height: 370px;     /* Locked height to prevent shifting */
+    transform-style: preserve-3d;
+    animation: rotate3D 32s linear infinite;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+}
+
+.slider-3d-wrapper:hover {
+    animation-play-state: paused;
+}
+
+.slider-3d-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: center;
+    transform-style: preserve-3d;
+    /* Orbit circle with perfect gap/distance (420px on desktop) */
+    transform: rotateY(var(--angle)) translateZ(420px) translate3d(0, 0, 0);
+    backface-visibility: visible;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+}
+
+/* CRUCIAL FIX: Image-only modern overlay container with smooth borders */
+.carousel-card-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Lock elements inside */
+    border-radius: 14px;
+    background: rgba(10, 10, 10, 0.95); /* Pure premium dark velvet background */
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translate3d(0, 0, 0);
+    will-change: transform, border-color, box-shadow;
+}
+
+/* Hover glow effect */
+.carousel-card-container:hover {
+    transform: scale(1.04) translate3d(0, 0, 0);
+    border-color: rgba(255, 40, 0, 0.8); /* Red Accent Glow matching theme */
+    box-shadow: 0 16px 45px rgba(255, 40, 0, 0.35);
+}
+
+/* Perfect full campaign photos filling the card */
+.carousel-card-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    padding: 0;
+    background-color: #0d0d0d;
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.carousel-card-container:hover img {
+    transform: scale(1.08) translate3d(0, 0, 0);
+}
+
+@keyframes rotate3D {
+    0% {
+        transform: perspective(1200px) rotateY(0deg) translate3d(0, 0, 0);
+    }
+    100% {
+        transform: perspective(1200px) rotateY(360deg) translate3d(0, 0, 0);
+    }
+}
+
+/* --- MOBILE LAYOUT (SMARTPHONES < 640px) --- */
+@media screen and (max-width: 640px) {
+    .slider-3d-wrapper {
+        width: 170px;   /* Perfect compact size for mobile screen */
+        height: 250px;  
+    }
+    
+    .slider-3d-item {
+        /* Mobile circular orbit with perfect spacing */
+        transform: rotateY(var(--angle)) translateZ(250px) translate3d(0, 0, 0);
+    }
+
+    .carousel-card-container {
+        border-radius: 12px;
+    }
+
+    .carousel-card-container img {
+        padding: 0;
+    }
+}
