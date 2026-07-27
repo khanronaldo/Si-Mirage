@@ -50,6 +50,7 @@ export interface Order {
   items: { productName: string; quantity: number; price: number }[];
   shippingAddress?: string;
   contactNumber?: string;
+  itemsCount?: number;
 }
 
 export interface Customer {
@@ -58,6 +59,7 @@ export interface Customer {
   email: string;
   ordersCount: number;
   totalSpent: number;
+  lastOrderDate?: string;
   uid?: string;
   isBlocked?: boolean;
   canBeManaged?: boolean;

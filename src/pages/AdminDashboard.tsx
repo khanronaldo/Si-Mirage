@@ -146,7 +146,7 @@ export const AdminDashboard: React.FC = () => {
   };
 
   // Helper to compress and downscale files to prevent massive base64 payloads
-  const compressImage = (file: File, maxWidth = 1000, maxHeight = 1000, quality = 0.75): Promise<string> => {
+  const compressImage = (file: File, maxWidth = 800, maxHeight = 800, quality = 0.65): Promise<string> => {
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = (event) => {

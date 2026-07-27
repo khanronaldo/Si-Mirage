@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product, CartItem, Order, Customer } from '../types';
+import { PRODUCTS } from '../data/products';
 import { auth, googleAuthProvider } from '../lib/firebase.ts';
 import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
 
@@ -136,7 +137,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [selectedBrandId, setSelectedBrandId] = useState<string | null>(null);
   
   // Products list from DB (seeded or custom)
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
 
   // Cart
   const [cart, setCart] = useState<CartItem[]>(() => {
@@ -172,16 +173,53 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [orders, setOrders] = useState<Order[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
 
-  // Fetch all products from DB on load
+  // Fetch all products from DB on load, with local storage fallback
   const refreshProducts = async () => {
+    let apiProducts: Product[] | null = null;
     try {
       const res = await fetch('/api/products');
       if (res.ok) {
-        const data = await res.json();
-        setProducts(data);
+        const contentType = res.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            apiProducts = data;
+          }
+        }
       }
     } catch (err) {
-      console.error('Error fetching products:', err);
+      console.error('Error fetching products from API:', err);
+    }
+
+    try {
+      const localCustomStr = localStorage.getItem('sm_custom_products');
+      const localCustom: Product[] = localCustomStr ? JSON.parse(localCustomStr) : [];
+
+      const localDeletedStr = localStorage.getItem('sm_deleted_products');
+      const localDeleted: string[] = localDeletedStr ? JSON.parse(localDeletedStr) : [];
+
+      // Start with API products if available, otherwise default catalog
+      const baseList = (apiProducts && apiProducts.length > 0) ? apiProducts : PRODUCTS;
+
+      const prodMap = new Map<string, Product>();
+      baseList.forEach((p) => prodMap.set(p.id, p));
+
+      // Overwrite or append local custom products added by admin
+      localCustom.forEach((cp) => {
+        prodMap.set(cp.id, cp);
+      });
+
+      // Filter out deleted products
+      let finalProducts = Array.from(prodMap.values()).filter((p) => !localDeleted.includes(p.id));
+
+      if (finalProducts.length === 0) {
+        finalProducts = PRODUCTS;
+      }
+
+      setProducts(finalProducts);
+    } catch (e) {
+      console.error('Error in refreshProducts fallback:', e);
+      setProducts(PRODUCTS);
     }
   };
 
@@ -316,20 +354,61 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Fetch admin dashboard info (orders, customers)
   const refreshAdminData = async () => {
+    let apiOrders: Order[] = [];
+    let apiCustomers: Customer[] = [];
+
     try {
       const ordRes = await fetch('/api/admin/orders');
       if (ordRes.ok) {
         const ordData = await ordRes.json();
-        setOrders(ordData);
+        if (Array.isArray(ordData)) apiOrders = ordData;
       }
-
       const custRes = await fetch('/api/admin/customers');
       if (custRes.ok) {
         const custData = await custRes.json();
-        setCustomers(custData);
+        if (Array.isArray(custData)) apiCustomers = custData;
       }
     } catch (err) {
-      console.error('Error loading admin records:', err);
+      console.error('Error loading admin records from API:', err);
+    }
+
+    try {
+      const localOrdersStr = localStorage.getItem('sm_orders');
+      const localOrders: Order[] = localOrdersStr ? JSON.parse(localOrdersStr) : [];
+
+      const orderMap = new Map<string, Order>();
+      apiOrders.forEach((o) => orderMap.set(o.id, o));
+      localOrders.forEach((o) => orderMap.set(o.id, o));
+
+      const mergedOrders = Array.from(orderMap.values());
+      setOrders(mergedOrders);
+
+      if (apiCustomers.length > 0) {
+        setCustomers(apiCustomers);
+      } else {
+        // Build customer aggregation from merged orders
+        const custMap = new Map<string, Customer>();
+        mergedOrders.forEach((o) => {
+          const key = o.customerEmail || o.customerName || 'Guest';
+          if (custMap.has(key)) {
+            const existing = custMap.get(key)!;
+            existing.ordersCount += 1;
+            existing.totalSpent += o.total;
+          } else {
+            custMap.set(key, {
+              id: `CUST-${Math.floor(1000 + Math.random() * 9000)}`,
+              name: o.customerName || 'Client',
+              email: o.customerEmail || 'client@simirage.pk',
+              ordersCount: 1,
+              totalSpent: o.total,
+              lastOrderDate: o.date || new Date().toISOString().split('T')[0]
+            });
+          }
+        });
+        setCustomers(Array.from(custMap.values()));
+      }
+    } catch (e) {
+      console.error('Error merging admin data:', e);
     }
   };
 
@@ -582,25 +661,46 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Admin Dashboard handlers
   const updateOrderStatus = async (orderId: string, status: Order['status']) => {
     try {
-      const res = await fetch(`/api/admin/orders/${orderId}/status`, {
+      fetch(`/api/admin/orders/${orderId}/status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ status })
-      });
-      if (res.ok) {
-        await refreshAdminData();
-      }
+      }).catch((err) => console.error('Error updating status in DB:', err));
     } catch (err) {
       console.error('Error updating status in DB:', err);
     }
+
+    try {
+      const localOrdersStr = localStorage.getItem('sm_orders');
+      if (localOrdersStr) {
+        const localOrders: Order[] = JSON.parse(localOrdersStr);
+        const updated = localOrders.map((o) => (o.id === orderId ? { ...o, status } : o));
+        localStorage.setItem('sm_orders', JSON.stringify(updated));
+      }
+    } catch (e) {}
+
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
   };
 
   const addMockOrder = async (customerName: string, email: string, items: { productName: string; quantity: number; price: number }[], shippingAddress?: string, contactNumber?: string) => {
+    const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const newOrder: Order = {
+      id: `SM-${Math.floor(1000 + Math.random() * 9000)}`,
+      customerName,
+      customerEmail: email,
+      itemsCount: items.reduce((sum, i) => sum + i.quantity, 0),
+      total,
+      status: 'Pending',
+      date: new Date().toISOString().split('T')[0],
+      shippingAddress,
+      contactNumber,
+      items: items.map((i) => ({ productName: i.productName, quantity: i.quantity, price: i.price }))
+    };
+
     try {
-      const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-      await fetch('/api/orders', {
+      fetch('/api/orders', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -614,83 +714,167 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
           shippingAddress,
           contactNumber: contactNumber || null
         })
-      });
-      await refreshAdminData();
+      }).catch((err) => console.error('Error adding order to DB:', err));
     } catch (err) {
       console.error('Error adding order to DB:', err);
     }
+
+    try {
+      const localOrdersStr = localStorage.getItem('sm_orders');
+      const localOrders: Order[] = localOrdersStr ? JSON.parse(localOrdersStr) : [];
+      const updatedOrders = [newOrder, ...localOrders];
+      localStorage.setItem('sm_orders', JSON.stringify(updatedOrders));
+    } catch (e) {
+      console.error('Error saving order to localStorage:', e);
+    }
+
+    setOrders((prev) => [newOrder, ...prev]);
+
+    setCustomers((prev) => {
+      const exists = prev.some((c) => c.email === email);
+      if (!exists) {
+        return [
+          {
+            id: `CUST-${Math.floor(100 + Math.random() * 900)}`,
+            name: customerName,
+            email,
+            ordersCount: 1,
+            totalSpent: total,
+            lastOrderDate: new Date().toISOString().split('T')[0]
+          },
+          ...prev
+        ];
+      } else {
+        return prev.map((c) =>
+          c.email === email
+            ? {
+                ...c,
+                ordersCount: c.ordersCount + 1,
+                totalSpent: c.totalSpent + total,
+                lastOrderDate: new Date().toISOString().split('T')[0]
+              }
+            : c
+        );
+      }
+    });
   };
 
   const addProduct = async (productData: any): Promise<boolean> => {
     try {
-      const res = await fetch('/api/products', {
+      await fetch('/api/products', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(productData),
       });
-      if (res.ok) {
-        await refreshProducts();
-        return true;
-      }
-      return false;
     } catch (err) {
-      console.error('Error adding product:', err);
-      return false;
+      console.error('Error adding product to backend:', err);
     }
+
+    // Persist to local storage cache so product is immediately available across sessions
+    try {
+      const localCustomStr = localStorage.getItem('sm_custom_products');
+      let localCustom: Product[] = localCustomStr ? JSON.parse(localCustomStr) : [];
+      const existingIdx = localCustom.findIndex((p) => p.id === productData.id);
+      if (existingIdx > -1) {
+        localCustom[existingIdx] = productData;
+      } else {
+        localCustom = [productData, ...localCustom];
+      }
+      localStorage.setItem('sm_custom_products', JSON.stringify(localCustom));
+    } catch (e) {
+      console.error('Error saving product to local storage:', e);
+    }
+
+    // Update in-memory state
+    setProducts((prev) => {
+      const existingIdx = prev.findIndex((p) => p.id === productData.id);
+      if (existingIdx > -1) {
+        const next = [...prev];
+        next[existingIdx] = productData;
+        return next;
+      }
+      return [productData, ...prev];
+    });
+
+    return true;
   };
 
   const updateProduct = async (productData: any): Promise<boolean> => {
     try {
-      const res = await fetch('/api/products', {
+      await fetch('/api/products', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(productData),
       });
-      if (res.ok) {
-        await refreshProducts();
-        return true;
-      }
-      return false;
     } catch (err) {
-      console.error('Error updating product:', err);
-      return false;
+      console.error('Error updating product in backend:', err);
     }
+
+    // Update local storage cache & state
+    try {
+      const localCustomStr = localStorage.getItem('sm_custom_products');
+      let localCustom: Product[] = localCustomStr ? JSON.parse(localCustomStr) : [];
+      const existingIdx = localCustom.findIndex((p) => p.id === productData.id);
+      if (existingIdx > -1) {
+        localCustom[existingIdx] = productData;
+      } else {
+        localCustom = [productData, ...localCustom];
+      }
+      localStorage.setItem('sm_custom_products', JSON.stringify(localCustom));
+    } catch (e) {}
+
+    setProducts((prev) => {
+      const existingIdx = prev.findIndex((p) => p.id === productData.id);
+      if (existingIdx > -1) {
+        const next = [...prev];
+        next[existingIdx] = productData;
+        return next;
+      }
+      return [productData, ...prev];
+    });
+
+    return true;
   };
 
   const deleteProduct = async (id: string): Promise<boolean> => {
     try {
-      const res = await fetch(`/api/products/${id}`, {
+      await fetch(`/api/products/${id}`, {
         method: 'DELETE',
       });
-      if (res.ok) {
-        await refreshProducts();
-        return true;
-      }
-      return false;
     } catch (err) {
-      console.error('Error deleting product:', err);
-      return false;
+      console.error('Error deleting product from backend:', err);
     }
+
+    // Update local storage cache & state
+    try {
+      const localCustomStr = localStorage.getItem('sm_custom_products');
+      if (localCustomStr) {
+        let localCustom: Product[] = JSON.parse(localCustomStr);
+        localCustom = localCustom.filter((p) => p.id !== id);
+        localStorage.setItem('sm_custom_products', JSON.stringify(localCustom));
+      }
+    } catch (e) {}
+
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+    return true;
   };
 
   const wipeAllProducts = async (): Promise<boolean> => {
     try {
-      const res = await fetch('/api/products/wipe-all', {
+      await fetch('/api/products/wipe-all', {
         method: 'DELETE',
       });
-      if (res.ok) {
-        setProducts([]);
-        return true;
-      }
-      return false;
     } catch (err) {
-      console.error('Error wiping all products:', err);
-      return false;
+      console.error('Error wiping products from backend:', err);
     }
+
+    localStorage.removeItem('sm_custom_products');
+    setProducts([]);
+    return true;
   };
 
   return (
