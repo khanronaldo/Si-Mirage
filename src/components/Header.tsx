@@ -178,7 +178,7 @@ export const Header: React.FC = () => {
       >
         <header 
           id="main-header" 
-          className={`mx-auto max-w-6xl rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-auto backdrop-blur-xl ${
+          className={`mx-auto max-w-6xl rounded-full relative transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-auto backdrop-blur-xl ${
             scrolled 
               ? 'bg-black/90 border border-white/15 text-white py-1 sm:py-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.7)]' 
               : 'bg-white/92 border border-neutral-200/90 text-black py-1.5 sm:py-2 shadow-[0_12px_35px_rgba(0,0,0,0.12)]'
@@ -261,7 +261,7 @@ export const Header: React.FC = () => {
 
                 {/* SHOP */}
                 <div 
-                  className="relative py-2"
+                  className="py-2"
                   onMouseEnter={() => setDesktopShopHovered(true)}
                   onMouseLeave={() => setDesktopShopHovered(false)}
                 >
@@ -285,30 +285,34 @@ export const Header: React.FC = () => {
                   <AnimatePresence>
                     {desktopShopHovered && (
                       <motion.div
-                        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                        initial={{ opacity: 0, y: 10, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                        className={`absolute left-1/2 -translate-x-1/2 mt-3 w-[90vw] max-w-5xl border shadow-[0_25px_50px_rgba(0,0,0,0.3)] rounded-3xl p-8 z-50 overflow-hidden backdrop-blur-xl ${
+                        exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                        className={`absolute left-0 right-0 top-full mt-2.5 mx-auto w-[min(94vw,960px)] border shadow-[0_25px_60px_rgba(0,0,0,0.35)] rounded-3xl z-50 overflow-hidden backdrop-blur-2xl before:content-[''] before:absolute before:-top-4 before:left-0 before:right-0 before:h-4 ${
                           scrolled 
-                            ? 'bg-[#0c0c0c]/95 border-white/10 text-white' 
-                            : 'bg-white/95 border-neutral-200/50 text-black'
+                            ? 'bg-[#0a0a0a]/98 border-white/15 text-white' 
+                            : 'bg-white/98 border-neutral-200/90 text-black'
                         }`}
                       >
                         <div className="absolute inset-0 bg-noise pointer-events-none" />
-                        <div className="grid grid-cols-5 gap-8 relative z-10">
+                        
+                        <div className="relative z-10 p-6 sm:p-7 grid grid-cols-12 gap-6 sm:gap-8">
                           {/* Column 1: Collections */}
-                          <div className={`space-y-4 pr-4 border-r ${scrolled ? 'border-white/10' : 'border-neutral-200/80'}`}>
-                            <p className="text-[10px] tracking-[0.25em] font-sans font-extrabold text-[#FF2800] uppercase">
-                              Collections
-                            </p>
-                            <div className="flex flex-col space-y-3">
+                          <div className={`col-span-4 lg:col-span-3 space-y-4 pr-5 border-r ${scrolled ? 'border-white/10' : 'border-neutral-200/80'}`}>
+                            <div className="flex items-center gap-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#FF2800]" />
+                              <p className="text-[11px] tracking-[0.2em] font-sans font-extrabold text-[#FF2800] uppercase">
+                                Collections
+                              </p>
+                            </div>
+                            <div className="flex flex-col space-y-2.5">
                               {shopCategories.map((cat) => (
                                 <button
                                   key={cat.id}
                                   onClick={() => handleShopCategoryClick(cat.id, cat.label)}
-                                  className={`text-left font-classic text-[12px] font-bold transition-all duration-300 hover:text-[#FF2800] ${
-                                    scrolled ? 'text-neutral-300' : 'text-neutral-800'
+                                  className={`text-left font-classic text-[13px] font-bold transition-all duration-200 hover:text-[#FF2800] hover:translate-x-1 ${
+                                    scrolled ? 'text-neutral-200 hover:text-[#FF2800]' : 'text-neutral-800 hover:text-[#FF2800]'
                                   }`}
                                 >
                                   {cat.label}
@@ -318,18 +322,25 @@ export const Header: React.FC = () => {
                           </div>
                           
                           {/* Columns 2-5: Luxury Brands */}
-                          <div className="col-span-4 space-y-4">
-                            <p className="text-[10px] tracking-[0.25em] font-sans font-extrabold text-neutral-400 uppercase">
-                              Luxury Brands
-                            </p>
-                            <div className="grid grid-cols-4 gap-x-6 gap-y-3.5">
+                          <div className="col-span-8 lg:col-span-9 space-y-4 pl-1">
+                            <div className="flex items-center justify-between pr-2">
+                              <p className="text-[11px] tracking-[0.2em] font-sans font-extrabold text-neutral-400 uppercase">
+                                Luxury Brands
+                              </p>
+                              <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-widest">
+                                {BRANDS.length} House Brands
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-2.5 max-h-[55vh] overflow-y-auto pr-1">
                               {BRANDS.map((brand) => (
                                 <button
                                   key={brand.id}
                                   onClick={() => handleBrandClick(brand.id)}
-                                  className={`text-left font-sans text-[12px] tracking-wide block w-full transform transition-all duration-200 hover:text-[#FF2800] hover:translate-x-1 origin-left ${
-                                    scrolled ? 'text-neutral-300' : 'text-neutral-700'
+                                  className={`text-left font-sans text-[12px] tracking-wide truncate block w-full transition-all duration-200 hover:text-[#FF2800] hover:translate-x-1 origin-left ${
+                                    scrolled ? 'text-neutral-300 hover:text-[#FF2800]' : 'text-neutral-700 hover:text-[#FF2800]'
                                   }`}
+                                  title={brand.name}
                                 >
                                   {brand.name}
                                 </button>
