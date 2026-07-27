@@ -13,12 +13,18 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
   }
   body {
     font-family: var(--font-sans);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeSpeed;
+    overflow-x: hidden;
+  }
+  * {
+    -webkit-tap-highlight-color: transparent;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
@@ -87,12 +93,12 @@ input:focus, select:focus, textarea:focus {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.07);
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .luxury-card:hover {
   border-color: rgba(255, 40, 0, 0.4);
-  box-shadow: 0 20px 40px -15px rgba(255, 40, 0, 0.12);
+  box-shadow: 0 16px 32px -12px rgba(255, 40, 0, 0.12);
   transform: translateY(-2px);
 }
 
@@ -101,18 +107,29 @@ details summary::-webkit-details-marker {
   display: none;
 }
 
-/* --- 3D CAROUSEL CORE (PROFESSIONAL, OPTIMIZED & COMPACT) --- */
+/* --- 3D CAROUSEL CORE (BUTTERY SMOOTH 60FPS HARDWARE ACCELERATED) --- */
+.slider-3d-stage {
+    perspective: 1100px;
+    -webkit-perspective: 1100px;
+    perspective-origin: 50% 50%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 .slider-3d-wrapper {
     position: relative;
     width: 250px;      /* Desktop size */
-    height: 370px;     /* Locked height to prevent shifting */
+    height: 360px;     /* Locked height to prevent shifting */
     transform-style: preserve-3d;
-    animation: rotate3D 32s linear infinite;
+    -webkit-transform-style: preserve-3d;
+    animation: rotate3D 30s linear infinite;
     display: flex;
     justify-content: center;
     align-items: center;
     will-change: transform;
-    transform: translate3d(0, 0, 0);
+    transform: translateZ(0);
 }
 
 .slider-3d-wrapper:hover {
@@ -125,12 +142,14 @@ details summary::-webkit-details-marker {
     left: 0;
     width: 100%;
     height: 100%;
-    transform-origin: center;
+    transform-origin: center center;
     transform-style: preserve-3d;
-    /* Orbit circle with perfect gap/distance (420px on desktop) */
-    transform: rotateY(var(--angle)) translateZ(420px) translate3d(0, 0, 0);
-    backface-visibility: visible;
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    -webkit-transform-style: preserve-3d;
+    /* Orbit circle with perfect distance (390px on desktop) */
+    transform: rotateY(var(--angle)) translateZ(390px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transition: transform 0.4s ease-out;
     will-change: transform;
 }
 
@@ -142,54 +161,63 @@ details summary::-webkit-details-marker {
     flex-direction: column;
     overflow: hidden; /* Lock elements inside */
     border-radius: 14px;
-    background: rgba(10, 10, 10, 0.95); /* Pure premium dark velvet background */
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    transform: translate3d(0, 0, 0);
-    will-change: transform, border-color, box-shadow;
+    background: #080808; /* Pure premium dark velvet background */
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: transform;
 }
 
 /* Hover glow effect */
 .carousel-card-container:hover {
-    transform: scale(1.04) translate3d(0, 0, 0);
-    border-color: rgba(255, 40, 0, 0.8); /* Red Accent Glow matching theme */
-    box-shadow: 0 16px 45px rgba(255, 40, 0, 0.35);
+    transform: scale(1.04) translateZ(0);
+    border-color: rgba(255, 40, 0, 0.85); /* Red Accent Glow matching theme */
+    box-shadow: 0 12px 36px rgba(255, 40, 0, 0.3);
 }
 
-/* Perfect full campaign photos filling the card */
+/* Perfect full campaign photos filling the card without cropping */
 .carousel-card-container img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     object-position: center;
     padding: 0;
-    background-color: #0d0d0d;
-    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    background-color: #000000;
+    transition: transform 0.5s ease;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
 }
 
 .carousel-card-container:hover img {
-    transform: scale(1.08) translate3d(0, 0, 0);
+    transform: scale(1.05) translateZ(0);
 }
 
 @keyframes rotate3D {
     0% {
-        transform: perspective(1200px) rotateY(0deg) translate3d(0, 0, 0);
+        transform: rotateY(0deg) translateZ(0);
     }
     100% {
-        transform: perspective(1200px) rotateY(360deg) translate3d(0, 0, 0);
+        transform: rotateY(360deg) translateZ(0);
     }
 }
 
 /* --- MOBILE LAYOUT (SMARTPHONES < 640px) --- */
 @media screen and (max-width: 640px) {
+    .slider-3d-stage {
+        perspective: 800px;
+        -webkit-perspective: 800px;
+    }
+
     .slider-3d-wrapper {
-        width: 170px;   /* Perfect compact size for mobile screen */
-        height: 250px;  
+        width: 160px;   /* Compact & fluid size for mobile screen */
+        height: 240px;  
     }
     
     .slider-3d-item {
-        /* Mobile circular orbit with perfect spacing */
-        transform: rotateY(var(--angle)) translateZ(250px) translate3d(0, 0, 0);
+        /* Mobile circular orbit with optimized hardware spacing */
+        transform: rotateY(var(--angle)) translateZ(220px);
     }
 
     .carousel-card-container {

@@ -36,11 +36,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-50px' }}
-      transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1] }}
-      className="group relative w-full aspect-[4/5] sm:aspect-[3/4] bg-[#F4F4F4] cursor-pointer overflow-hidden flex flex-col"
+      viewport={{ once: true, margin: '20px' }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      className="group relative w-full aspect-[4/5] sm:aspect-[3/4] bg-[#F4F4F4] cursor-pointer overflow-hidden flex flex-col [transform:translateZ(0)]"
       onClick={handleCardClick}
     >
       {/* 
@@ -48,7 +48,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         Scales perfectly from mobile (80px) to desktop (160px)
       */}
       <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none">
-        <span className="text-[85px] sm:text-[120px] lg:text-[160px] font-black text-black/[0.03] tracking-tighter whitespace-nowrap -rotate-90 origin-center transition-transform duration-1000 group-hover:scale-110 select-none">
+        <span className="text-[85px] sm:text-[120px] lg:text-[160px] font-black text-black/[0.03] tracking-tighter whitespace-nowrap -rotate-90 origin-center transition-transform duration-700 group-hover:scale-105 select-none">
           SI MIRAGE
         </span>
       </div>
@@ -83,7 +83,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <img
           src={product.image}
           alt={product.name}
-          className="w-[85%] h-[85%] sm:w-4/5 sm:h-4/5 object-contain mix-blend-multiply drop-shadow-2xl transition-all duration-[1.2s] ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.15] group-hover:-translate-y-2 sm:group-hover:-translate-y-4"
+          className="w-[85%] h-[85%] sm:w-4/5 sm:h-4/5 object-contain mix-blend-multiply drop-shadow-md transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-translate-y-2 [transform:translateZ(0)]"
           referrerPolicy="no-referrer"
           loading="lazy"
         />

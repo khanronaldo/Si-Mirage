@@ -29,10 +29,10 @@ const HINGE_CLIP_SM = "polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px
 const Reveal = ({ children, className = "", delay = 0 }: { children: React.ReactNode, className?: string, delay?: number, key?: React.Key }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 50 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 1.4, delay, ease: LIQUID_EASE }} 
+      viewport={{ once: true, margin: "-20px" }}
+      transition={{ duration: 0.5, delay: Math.min(delay, 0.2), ease: "easeOut" }} 
       className={className}
     >
       {children}
@@ -105,16 +105,14 @@ const ThreeDArrivalsSlider: React.FC = () => {
 
   const activeProducts = products && products.length > 0 ? products : PRODUCTS;
 
-  // Promotional campaign slides featuring slider1.jpg, slider2.jpg, etc. in public folder
+  // Promotional campaign slides featuring 1.jpeg to 6.jpeg in public folder
   const campaignSlides = [
-    { id: 'cam-1', name: 'LOOK 01', image: '/slider1.jpg', fallback: activeProducts[0]?.image || 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80', productId: activeProducts[0]?.id },
-    { id: 'cam-2', name: 'LOOK 02', image: '/slider2.jpg', fallback: activeProducts[1]?.image || 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=800&q=80', productId: activeProducts[1]?.id },
-    { id: 'cam-3', name: 'LOOK 03', image: '/slider3.jpg', fallback: activeProducts[2]?.image || 'https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=800&q=80', productId: activeProducts[2]?.id },
-    { id: 'cam-4', name: 'LOOK 04', image: '/slider4.jpg', fallback: activeProducts[3]?.image || 'https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=800&q=80', productId: activeProducts[3]?.id },
-    { id: 'cam-5', name: 'LOOK 05', image: '/slider5.jpg', fallback: activeProducts[4]?.image || 'https://images.unsplash.com/photo-1511556532299-8f662fc26c06?auto=format&fit=crop&w=800&q=80', productId: activeProducts[4]?.id },
-    { id: 'cam-6', name: 'LOOK 06', image: '/slider6.jpg', fallback: activeProducts[5]?.image || 'https://images.unsplash.com/photo-1591076482161-42ce6da69f67?auto=format&fit=crop&w=800&q=80', productId: activeProducts[5]?.id },
-    { id: 'cam-7', name: 'LOOK 07', image: '/slider7.jpg', fallback: activeProducts[6]?.image || 'https://images.unsplash.com/photo-1509695507497-903c140c43b0?auto=format&fit=crop&w=800&q=80', productId: activeProducts[6]?.id },
-    { id: 'cam-8', name: 'LOOK 08', image: '/slider8.jpg', fallback: activeProducts[7]?.image || 'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80', productId: activeProducts[7]?.id },
+    { id: 'cam-1', name: 'LOOK 01', image: '/1.jpeg', fallback: activeProducts[0]?.image || '/gucci.jpeg', productId: activeProducts[0]?.id },
+    { id: 'cam-2', name: 'LOOK 02', image: '/2.jpeg', fallback: activeProducts[1]?.image || '/rayban.jpeg', productId: activeProducts[1]?.id },
+    { id: 'cam-3', name: 'LOOK 03', image: '/3.jpeg', fallback: activeProducts[2]?.image || '/dior.jpeg', productId: activeProducts[2]?.id },
+    { id: 'cam-4', name: 'LOOK 04', image: '/4.jpeg', fallback: activeProducts[3]?.image || '/louisvuitton.jpeg', productId: activeProducts[3]?.id },
+    { id: 'cam-5', name: 'LOOK 05', image: '/5.jpeg', fallback: activeProducts[4]?.image || '/cartier.jpeg', productId: activeProducts[4]?.id },
+    { id: 'cam-6', name: 'LOOK 06', image: '/6.jpeg', fallback: activeProducts[5]?.image || '/chanel.jpeg', productId: activeProducts[5]?.id },
   ];
 
   const handleSlideClick = (productId?: string) => {
@@ -128,71 +126,64 @@ const ThreeDArrivalsSlider: React.FC = () => {
   };
 
   return (
-    <div ref={wrapperRef} className="flex justify-center items-center py-12 sm:py-20 min-h-[460px] sm:min-h-[560px] overflow-hidden relative z-10">
+    <div ref={wrapperRef} className="flex justify-center items-center py-10 sm:py-16 min-h-[420px] sm:min-h-[520px] overflow-hidden relative z-10">
       {/* Ambient glowing aura behind the 3D wheel */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="w-[260px] h-[260px] sm:w-[380px] sm:h-[380px] rounded-full bg-[#FF2800]/15 blur-3xl [transform:translateZ(0)]" />
+        <div className="w-[220px] h-[220px] sm:w-[340px] sm:h-[340px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(255,40,0,0.18)_0%,_transparent_70%)] [transform:translateZ(0)]" />
       </div>
       <div className="absolute inset-x-0 bottom-4 flex justify-center pointer-events-none">
-        <div className="w-3/4 h-10 bg-black/60 blur-2xl rounded-full" />
+        <div className="w-3/4 h-8 bg-black/40 blur-xl rounded-full" />
       </div>
 
-      <div 
-        className="slider-3d-wrapper" 
-        style={{ 
-          animationPlayState: isInView ? "running" : "paused",
-          willChange: "transform",
-        }}
-      >
-        {campaignSlides.map((slide, index) => {
-          const angle = index * (360 / campaignSlides.length);
+      <div className="slider-3d-stage">
+        <div 
+          className="slider-3d-wrapper" 
+          style={{ 
+            animationPlayState: isInView ? "running" : "paused",
+            willChange: "transform",
+          }}
+        >
+          {campaignSlides.map((slide, index) => {
+            const angle = index * (360 / campaignSlides.length);
 
-          return (
-            <div 
-              key={slide.id} 
-              className="slider-3d-item"
-              style={{ 
-                '--angle': `${angle}deg`,
-                '--i': index 
-              } as React.CSSProperties}
-            >
+            return (
               <div 
-                onClick={() => handleSlideClick(slide.productId)}
-                className="carousel-card-container group relative cursor-pointer overflow-hidden ring-1 ring-white/15 shadow-[0_25px_60px_rgba(0,0,0,0.9)] transition-all duration-500 hover:ring-[#FF2800]/80 hover:shadow-[0_30px_80px_rgba(255,40,0,0.4)] bg-neutral-950 w-full h-full rounded-2xl"
+                key={slide.id} 
+                className="slider-3d-item"
+                style={{ 
+                  '--angle': `${angle}deg`,
+                  '--i': index 
+                } as React.CSSProperties}
               >
-                {/* Full-bleed high-definition campaign image */}
-                <img 
-                  src={slide.image} 
-                  alt={slide.name} 
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  onError={(e) => {
-                    const target = e.currentTarget;
-                    if (target.src !== slide.fallback) {
-                      target.src = slide.fallback;
-                    }
-                  }}
-                  className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-110 [transform:translateZ(0)]"
-                />
+                <div 
+                  onClick={() => handleSlideClick(slide.productId)}
+                  className="carousel-card-container group relative cursor-pointer overflow-hidden ring-1 ring-white/15 shadow-[0_15px_40px_rgba(0,0,0,0.8)] transition-all duration-300 hover:ring-[#FF2800]/80 bg-black w-full h-full rounded-2xl p-1 flex items-center justify-center"
+                >
+                  {/* Full campaign image fitted without cropping */}
+                  <img 
+                    src={slide.image} 
+                    alt="Simirage Eyewear" 
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      if (target.src !== slide.fallback) {
+                        target.src = slide.fallback;
+                      }
+                    }}
+                    className="w-full h-full object-contain object-center transition-transform duration-500 ease-out group-hover:scale-105 [transform:translateZ(0)]"
+                  />
 
-                {/* Viewfinder corner brackets on hover */}
-                <div className="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-transparent group-hover:border-[#FF2800] transition-all duration-500 z-10 pointer-events-none" />
-                <div className="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-transparent group-hover:border-[#FF2800] transition-all duration-500 z-10 pointer-events-none" />
-                <div className="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-transparent group-hover:border-[#FF2800] transition-all duration-500 z-10 pointer-events-none" />
-
-                {/* Bottom title gradient */}
-                <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black via-black/80 to-transparent pointer-events-none flex flex-col justify-end p-4 z-10">
-                  <h4 className="font-classic text-xs sm:text-sm font-bold tracking-[0.1em] uppercase text-white leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] line-clamp-1">
-                    {slide.name}
-                  </h4>
+                  {/* Viewfinder corner brackets on hover */}
+                  <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-transparent group-hover:border-[#FF2800] transition-colors duration-300 z-10 pointer-events-none" />
+                  <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-transparent group-hover:border-[#FF2800] transition-colors duration-300 z-10 pointer-events-none" />
+                  <div className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-transparent group-hover:border-[#FF2800] transition-colors duration-300 z-10 pointer-events-none" />
+                  <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-transparent group-hover:border-[#FF2800] transition-colors duration-300 z-10 pointer-events-none" />
                 </div>
-
-                {/* Shimmer Accent on Hover */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/15 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-[1200ms] ease-out pointer-events-none z-10" />
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );
